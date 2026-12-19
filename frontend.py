@@ -10,10 +10,10 @@ from base64 import encodebytes
 
 API_KEY = "9023d4dbcce2c3e065d7983a642218de01ad8c1cc6a9f556d6dd6bd7351943af"
 
-processor = BlipProcessor.from_pretrained(
-    "salesforce/blip-image-captioning-base")
+processor = BlipProcessor.from_pretrained("salesforce/blip-image-captioning-base")
 model = BlipForConditionalGeneration.from_pretrained(
-    "salesforce/blip-image-captioning-base")
+    "salesforce/blip-image-captioning-base"
+)
 
 
 def get_response_image(image):
@@ -28,8 +28,8 @@ def get_response_image(image):
     """
     pil_image = Image.fromarray(image)
     byte_arr = io.BytesIO()
-    pil_image.save(byte_arr, format='JPEG')
-    encoded_img = encodebytes(byte_arr.getvalue()).decode('ascii')
+    pil_image.save(byte_arr, format="JPEG")
+    encoded_img = encodebytes(byte_arr.getvalue()).decode("ascii")
     return encoded_img
 
 
@@ -53,7 +53,7 @@ def image_captioning(image):
     files = {"image": encoded_input}
     response = requests.post(api_url, json=files)
     response_json = response.json()
-    encoded_image = response_json['ImageBytes']
+    encoded_image = response_json["ImageBytes"]
 
     if response.status_code == 200:
         decoded_image = base64.b64decode(encoded_image)
@@ -111,13 +111,13 @@ def display_products(input_text):
     search = GoogleSearch(params)
     results = search.get_dict()
     shopping_results = results["shopping_results"]
-    shopping_results = shopping_results[:min(15, len(shopping_results))]
+    shopping_results = shopping_results[: min(15, len(shopping_results))]
 
-    ListOfThumbnails = [items.get('thumbnail') for items in shopping_results]
-    ListOfTitles = [items.get('title') for items in shopping_results]
-    ListOfPrices = [items.get('price') for items in shopping_results]
-    ListOfLinks = [items.get('link') for items in shopping_results]
-    ListOfStores = [items.get('source') for items in shopping_results]
+    ListOfThumbnails = [items.get("thumbnail") for items in shopping_results]
+    ListOfTitles = [items.get("title") for items in shopping_results]
+    ListOfPrices = [items.get("price") for items in shopping_results]
+    ListOfLinks = [items.get("link") for items in shopping_results]
+    ListOfStores = [items.get("source") for items in shopping_results]
 
     product_display = ""
     for i in range(len(ListOfThumbnails)):
@@ -125,7 +125,9 @@ def display_products(input_text):
         product_display += f"<b>Title:</b> {ListOfTitles[i]}<br>"
         product_display += f"<b>Price:</b> {ListOfPrices[i]}<br>"
         product_display += f"<b>Store:</b> {ListOfStores[i]}<br>"
-        product_display += f"<a href='{ListOfLinks[i]}' target='_blank'>Link</a><br><br>"
+        product_display += (
+            f"<a href='{ListOfLinks[i]}' target='_blank'>Link</a><br><br>"
+        )
 
     return product_display
 
@@ -141,15 +143,7 @@ iface2 = gr.Interface(
 )
 
 demo = gr.TabbedInterface(
-    [
-        iface1,
-        iface2
-    ],
-    [
-        "Image Captioning",
-        "Google Shopping Search"
-    ]
+    [iface1, iface2], ["Image Captioning", "Google Shopping Search"]
 )
 
 demo.launch(share=True)
-

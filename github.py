@@ -9,17 +9,23 @@ def download_files_from_github(path, model_name):
     print(f"downloading model [{model_name}] to {path} ...")
     urls = []
     if model_name == "u2net":
-        urls = ['https://github.com/nadermx/backgroundremover/raw/main/models/u2aa',
-                'https://github.com/nadermx/backgroundremover/raw/main/models/u2ab',
-                'https://github.com/nadermx/backgroundremover/raw/main/models/u2ac',
-                'https://github.com/nadermx/backgroundremover/raw/main/models/u2ad']
+        urls = [
+            "https://github.com/nadermx/backgroundremover/raw/main/models/u2aa",
+            "https://github.com/nadermx/backgroundremover/raw/main/models/u2ab",
+            "https://github.com/nadermx/backgroundremover/raw/main/models/u2ac",
+            "https://github.com/nadermx/backgroundremover/raw/main/models/u2ad",
+        ]
     elif model_name == "u2net_human_seg":
-        urls = ['https://github.com/nadermx/backgroundremover/raw/main/models/u2haa',
-                'https://github.com/nadermx/backgroundremover/raw/main/models/u2hab',
-                'https://github.com/nadermx/backgroundremover/raw/main/models/u2hac',
-                'https://github.com/nadermx/backgroundremover/raw/main/models/u2had']
-    elif model_name == 'u2netp':
-        urls = ['https://github.com/nadermx/backgroundremover/raw/main/models/u2netp.pth']
+        urls = [
+            "https://github.com/nadermx/backgroundremover/raw/main/models/u2haa",
+            "https://github.com/nadermx/backgroundremover/raw/main/models/u2hab",
+            "https://github.com/nadermx/backgroundremover/raw/main/models/u2hac",
+            "https://github.com/nadermx/backgroundremover/raw/main/models/u2had",
+        ]
+    elif model_name == "u2netp":
+        urls = [
+            "https://github.com/nadermx/backgroundremover/raw/main/models/u2netp.pth"
+        ]
     try:
         os.makedirs(os.path.expanduser("~/.u2net"), exist_ok=True)
     except Exception as e:
@@ -27,12 +33,11 @@ def download_files_from_github(path, model_name):
         return
 
     try:
-
-        with open(path, 'wb') as out_file:
+        with open(path, "wb") as out_file:
             for i, url in enumerate(urls):
-                print(f'downloading part {i+1} of {model_name}')
+                print(f"downloading part {i + 1} of {model_name}")
                 part_content = requests.get(url)
                 out_file.write(part_content.content)
-                print(f'finished downloading part {i+1} of {model_name}')
+                print(f"finished downloading part {i + 1} of {model_name}")
     except Exception as e:
         print(e)

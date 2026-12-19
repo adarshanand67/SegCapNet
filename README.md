@@ -52,6 +52,7 @@ The development methodology of this image search system is comprehensive and inv
 4. **Product Search Mechanism**: Once the system is capable of segmenting images and generating captions in real-time, a mechanism for searching similar products based on the generated captions is implemented. This involves tokenizing the captions to extract meaningful tokens representing product attributes. These tokens are then transformed into feature representations, and a similarity search mechanism is implemented to retrieve products with similar features.
 
 ## File Structure
+
 ```
 .
 ├── README.md

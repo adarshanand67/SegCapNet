@@ -19,32 +19,39 @@ from . import github
 # closes https://github.com/nadermx/backgroundremover/issues/112
 try:
     if torch.cuda.is_available():
-        DEVICE = torch.device('cuda:0')
+        DEVICE = torch.device("cuda:0")
     elif torch.backends.mps.is_available():
-        DEVICE = torch.device('mps')
+        DEVICE = torch.device("mps")
     else:
-        DEVICE = torch.device('cpu')
+        DEVICE = torch.device("cpu")
 except Exception as e:
     print(f"Using CPU.  Setting Cuda or MPS failed: {e}")
-    DEVICE = torch.device('cpu')
+    DEVICE = torch.device("cpu")
+
 
 class Net(torch.nn.Module):
     def __init__(self, model_name):
         super(Net, self).__init__()
         hasher = Hasher()
         model = {
-            'u2netp': (u2net.U2NETP,
-                       'e4f636406ca4e2af789941e7f139ee2e',
-                       '1rbSTGKAE-MTxBYHd-51l2hMOQPT_7EPy',
-                       'U2NET_PATH'),
-            'u2net': (u2net.U2NET,
-                      '09fb4e49b7f785c9f855baf94916840a',
-                      '1ao1ovG1Qtx4b7EoskHXmi2E9rp5CHLcZ',
-                      'U2NET_PATH'),
-            'u2net_human_seg': (u2net.U2NET,
-                                '347c3d51b01528e5c6c071e3cff1cb55',
-                                '1-Yg0cxgrNhHP-016FPdp902BR-kSsA4P',
-                                'U2NET_PATH')
+            "u2netp": (
+                u2net.U2NETP,
+                "e4f636406ca4e2af789941e7f139ee2e",
+                "1rbSTGKAE-MTxBYHd-51l2hMOQPT_7EPy",
+                "U2NET_PATH",
+            ),
+            "u2net": (
+                u2net.U2NET,
+                "09fb4e49b7f785c9f855baf94916840a",
+                "1ao1ovG1Qtx4b7EoskHXmi2E9rp5CHLcZ",
+                "U2NET_PATH",
+            ),
+            "u2net_human_seg": (
+                u2net.U2NET,
+                "347c3d51b01528e5c6c071e3cff1cb55",
+                "1-Yg0cxgrNhHP-016FPdp902BR-kSsA4P",
+                "U2NET_PATH",
+            ),
         }[model_name]
 
         if model_name == "u2netp":
@@ -53,12 +60,8 @@ class Net(torch.nn.Module):
                 "U2NETP_PATH",
                 os.path.expanduser(os.path.join("~", ".u2net", model_name + ".pth")),
             )
-            if (
-                not os.path.exists(path)
-            ):
-                github.download_files_from_github(
-                    path, model_name
-                )
+            if not os.path.exists(path):
+                github.download_files_from_github(path, model_name)
 
         elif model_name == "u2net":
             net = u2net.U2NET(3, 1)
@@ -68,11 +71,9 @@ class Net(torch.nn.Module):
             )
             if (
                 not os.path.exists(path)
-                #or hasher.md5(path) != "09fb4e49b7f785c9f855baf94916840a"
+                # or hasher.md5(path) != "09fb4e49b7f785c9f855baf94916840a"
             ):
-                github.download_files_from_github(
-                    path, model_name
-                )
+                github.download_files_from_github(path, model_name)
 
         elif model_name == "u2net_human_seg":
             net = u2net.U2NET(3, 1)
@@ -82,11 +83,9 @@ class Net(torch.nn.Module):
             )
             if (
                 not os.path.exists(path)
-                #or hasher.md5(path) != "347c3d51b01528e5c6c071e3cff1cb55"
+                # or hasher.md5(path) != "347c3d51b01528e5c6c071e3cff1cb55"
             ):
-                github.download_files_from_github(
-                    path, model_name
-                )
+                github.download_files_from_github(path, model_name)
         else:
             print("Choose between u2net, u2net_human_seg or u2netp", file=sys.stderr)
 
@@ -98,15 +97,19 @@ class Net(torch.nn.Module):
     def forward(self, block_input: torch.Tensor):
         image_data = block_input.permute(0, 3, 1, 2)
         original_shape = image_data.shape[2:]
-        image_data = torch.nn.functional.interpolate(image_data, (320, 320), mode='bilinear')
+        image_data = torch.nn.functional.interpolate(
+            image_data, (320, 320), mode="bilinear"
+        )
         image_data = (image_data / 255 - 0.485) / 0.229
         out = self.net(image_data)[0][:, 0:1]
         ma = torch.max(out)
         mi = torch.min(out)
         out = (out - mi) / (ma - mi) * 255
-        out = torch.nn.functional.interpolate(out, original_shape, mode='bilinear')
+        out = torch.nn.functional.interpolate(out, original_shape, mode="bilinear")
         out = out[:, 0]
-        out = out.to(dtype=torch.uint8, device=torch.device('cpu'), non_blocking=True).detach()
+        out = out.to(
+            dtype=torch.uint8, device=torch.device("cpu"), non_blocking=True
+        ).detach()
         return out
 
 
@@ -133,7 +136,9 @@ def alpha_matting_cutout(
     # erode foreground/background
     structure = None
     if erode_structure_size > 0:
-        structure = np.ones((erode_structure_size, erode_structure_size), dtype=np.int64)
+        structure = np.ones(
+            (erode_structure_size, erode_structure_size), dtype=np.int64
+        )
 
     is_foreground = binary_erosion(is_foreground, structure=structure)
     is_background = binary_erosion(is_background, structure=structure, border_value=1)

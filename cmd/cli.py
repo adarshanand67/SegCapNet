@@ -61,27 +61,13 @@ def main():
         help="The image base size.",
     )
     ap.add_argument(
-        "-wn",
-        "--workernodes",
-        default=1,
-        type=int,
-        help="Number of parallel workers"
+        "-wn", "--workernodes", default=1, type=int, help="Number of parallel workers"
     )
 
-    ap.add_argument(
-        "-gb",
-        "--gpubatchsize",
-        default=2,
-        type=int,
-        help="GPU batchsize"
-    )
+    ap.add_argument("-gb", "--gpubatchsize", default=2, type=int, help="GPU batchsize")
 
     ap.add_argument(
-        "-fr",
-        "--framerate",
-        default=-1,
-        type=int,
-        help="Override the frame rate"
+        "-fr", "--framerate", default=-1, type=int, help="Override the frame rate"
     )
 
     ap.add_argument(
@@ -184,60 +170,80 @@ def main():
     )
 
     args = ap.parse_args()
-    if args.input.name.rsplit('.', 1)[1] in ['mp4', 'mov', 'webm', 'ogg', 'gif']:
+    if args.input.name.rsplit(".", 1)[1] in ["mp4", "mov", "webm", "ogg", "gif"]:
         if args.mattekey:
-            utilities.matte_key(os.path.abspath(args.output.name), os.path.abspath(args.input.name),
-                                worker_nodes=args.workernodes,
-                                gpu_batchsize=args.gpubatchsize,
-                                model_name=args.model,
-                                frame_limit=args.framelimit,
-                                framerate=args.framerate)
+            utilities.matte_key(
+                os.path.abspath(args.output.name),
+                os.path.abspath(args.input.name),
+                worker_nodes=args.workernodes,
+                gpu_batchsize=args.gpubatchsize,
+                model_name=args.model,
+                frame_limit=args.framelimit,
+                framerate=args.framerate,
+            )
         elif args.transparentvideo:
-            utilities.transparentvideo(os.path.abspath(args.output.name), os.path.abspath(args.input.name),
-                                       worker_nodes=args.workernodes,
-                                       gpu_batchsize=args.gpubatchsize,
-                                       model_name=args.model,
-                                       frame_limit=args.framelimit,
-                                       framerate=args.framerate)
+            utilities.transparentvideo(
+                os.path.abspath(args.output.name),
+                os.path.abspath(args.input.name),
+                worker_nodes=args.workernodes,
+                gpu_batchsize=args.gpubatchsize,
+                model_name=args.model,
+                frame_limit=args.framelimit,
+                framerate=args.framerate,
+            )
         elif args.transparentvideoovervideo:
-            utilities.transparentvideoovervideo(os.path.abspath(args.output.name), os.path.abspath(args.backgroundvideo.name),
-                                                os.path.abspath(
-                                                    args.input.name),
-                                                worker_nodes=args.workernodes,
-                                                gpu_batchsize=args.gpubatchsize,
-                                                model_name=args.model,
-                                                frame_limit=args.framelimit,
-                                                framerate=args.framerate)
+            utilities.transparentvideoovervideo(
+                os.path.abspath(args.output.name),
+                os.path.abspath(args.backgroundvideo.name),
+                os.path.abspath(args.input.name),
+                worker_nodes=args.workernodes,
+                gpu_batchsize=args.gpubatchsize,
+                model_name=args.model,
+                frame_limit=args.framelimit,
+                framerate=args.framerate,
+            )
         elif args.transparentvideooverimage:
-            utilities.transparentvideooverimage(os.path.abspath(args.output.name), os.path.abspath(args.backgroundimage.name),
-                                                os.path.abspath(
-                                                    args.input.name),
-                                                worker_nodes=args.workernodes,
-                                                gpu_batchsize=args.gpubatchsize,
-                                                model_name=args.model,
-                                                frame_limit=args.framelimit,
-                                                framerate=args.framerate)
+            utilities.transparentvideooverimage(
+                os.path.abspath(args.output.name),
+                os.path.abspath(args.backgroundimage.name),
+                os.path.abspath(args.input.name),
+                worker_nodes=args.workernodes,
+                gpu_batchsize=args.gpubatchsize,
+                model_name=args.model,
+                frame_limit=args.framelimit,
+                framerate=args.framerate,
+            )
         elif args.transparentgif:
-            utilities.transparentgif(os.path.abspath(args.output.name), os.path.abspath(args.input.name),
-                                     worker_nodes=args.workernodes,
-                                     gpu_batchsize=args.gpubatchsize,
-                                     model_name=args.model,
-                                     frame_limit=args.framelimit,
-                                     framerate=args.framerate)
+            utilities.transparentgif(
+                os.path.abspath(args.output.name),
+                os.path.abspath(args.input.name),
+                worker_nodes=args.workernodes,
+                gpu_batchsize=args.gpubatchsize,
+                model_name=args.model,
+                frame_limit=args.framelimit,
+                framerate=args.framerate,
+            )
         elif args.transparentgifwithbackground:
-            utilities.transparentgifwithbackground(os.path.abspath(args.output.name), os.path.abspath(args.backgroundimage.name), os.path.abspath(args.input.name),
-                                                   worker_nodes=args.workernodes,
-                                                   gpu_batchsize=args.gpubatchsize,
-                                                   model_name=args.model,
-                                                   frame_limit=args.framelimit,
-                                                   framerate=args.framerate)
+            utilities.transparentgifwithbackground(
+                os.path.abspath(args.output.name),
+                os.path.abspath(args.backgroundimage.name),
+                os.path.abspath(args.input.name),
+                worker_nodes=args.workernodes,
+                gpu_batchsize=args.gpubatchsize,
+                model_name=args.model,
+                frame_limit=args.framelimit,
+                framerate=args.framerate,
+            )
 
     else:
         print(args.output.name)
-        def r(i): return i.buffer.read() if hasattr(i, "buffer") else i.read()
 
-        def w(o, data): return o.buffer.write(
-            data) if hasattr(o, "buffer") else o.write(data)
+        def r(i):
+            return i.buffer.read() if hasattr(i, "buffer") else i.read()
+
+        def w(o, data):
+            return o.buffer.write(data) if hasattr(o, "buffer") else o.write(data)
+
         w(
             args.output,
             remove(
